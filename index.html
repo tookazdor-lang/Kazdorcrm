@@ -1780,7 +1780,7 @@
   // Если файл открыт внутри Google Apps Script — мост не нужен
   if (window.google && window.google.script && window.google.script.run) return;
 
-  const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyBA6PV0qVZdnI8fgBsTtejfG8nwZLVSHKGc_MgfJjAkLbe-3IYe8PeDnc7tN74VlGyDA/exec';
+  const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxeahcAxjiaO2lVjHIFGmZH6_brqhYkStxohsU52mzY9Qjcx7jEdh17zO6siv-YCVFxPg/exec';
   const TOKEN_KEY = 'kz_api_token_v1';
 
   const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } };

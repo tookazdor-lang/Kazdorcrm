@@ -1554,6 +1554,9 @@
   const UNLOCK_KEY = 'kz_bio_unlocked_v1';
   const LOCK_AFTER_MS = 10 * 60 * 1000;
 
+  let bioBusy = false;
+  let currentAuthMode = '';
+
   const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } };
   const setToken = t => { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} };
   const getBioId = () => { try { return localStorage.getItem(BIO_KEY) || ''; } catch (e) { return ''; } };
@@ -1621,7 +1624,28 @@
     setUnlocked(true);
   }
 
+  async function runBioUnlock(silent) {
+    if (bioBusy || !getToken() || !getBioId() || isUnlocked()) return;
+    bioBusy = true;
+    const err = document.getElementById('authErr');
+    const btn = document.getElementById('bioLoginBtn');
+    if (err) err.textContent = '';
+    if (btn) btn.disabled = true;
+    try {
+      await verifyBio();
+      enterApp();
+    } catch (ex) {
+      if (!silent && err) {
+        err.textContent = 'Нажмите в любое место экрана, чтобы подтвердить Face ID.';
+      }
+    } finally {
+      bioBusy = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+
   function setAuthMode(mode, msg) {
+    currentAuthMode = mode;
     const gate = document.getElementById('authGate');
     const err = document.getElementById('authErr');
     const f = document.getElementById('authForm');
@@ -1631,16 +1655,27 @@
     if (u) u.hidden = mode !== 'bio';
     if (s) s.hidden = mode !== 'setup';
     if (err) err.textContent = msg || '';
-    if (gate) gate.hidden = false;
+    if (gate) {
+      gate.hidden = false;
+      gate.style.cursor = mode === 'bio' ? 'pointer' : '';
+    }
     if (mode === 'pass') {
       const inp = document.getElementById('authPass');
       if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 50); }
+    } else if (mode === 'bio') {
+      const note = u && u.querySelector('.note');
+      if (note) note.textContent = 'Нажмите в любое место экрана для входа по Face ID / Touch ID.';
+      setTimeout(() => runBioUnlock(true), 60);
     }
   }
 
   function hideAuth() {
+    currentAuthMode = '';
     const gate = document.getElementById('authGate');
-    if (gate) gate.hidden = true;
+    if (gate) {
+      gate.hidden = true;
+      gate.style.cursor = '';
+    }
   }
 
   function needsUnlock() {
@@ -1715,6 +1750,7 @@
 
   window.google = { script: { run: makeRunner(null, null) } };
 
+  // 1. Вход по паролю
   const form = document.getElementById('authForm');
   if (form) {
     form.onsubmit = async e => {
@@ -1750,26 +1786,25 @@
     };
   }
 
-  const bioLoginBtn = document.getElementById('bioLoginBtn');
-  if (bioLoginBtn) {
-    bioLoginBtn.onclick = async () => {
-      const err = document.getElementById('authErr');
-      bioLoginBtn.disabled = true;
-      err.textContent = '';
-      try {
-        await verifyBio();
-        enterApp();
-      } catch (ex) {
-        err.textContent = 'Не удалось подтвердить Face ID. Попробуйте ещё раз или войдите по паролю.';
-      } finally {
-        bioLoginBtn.disabled = false;
-      }
-    };
+  // 2. Разблокировка по Face ID — срабатывает по тапу в любое место экрана блокировки
+  const gateEl = document.getElementById('authGate');
+  if (gateEl) {
+    gateEl.addEventListener('click', e => {
+      if (currentAuthMode !== 'bio') return;
+      if (e.target.closest('#bioUsePassBtn')) return;
+      runBioUnlock(false);
+    });
   }
 
   const bioUsePassBtn = document.getElementById('bioUsePassBtn');
-  if (bioUsePassBtn) bioUsePassBtn.onclick = () => setAuthMode('pass', '');
+  if (bioUsePassBtn) {
+    bioUsePassBtn.onclick = e => {
+      e.stopPropagation();
+      setAuthMode('pass', '');
+    };
+  }
 
+  // 3. Первичная привязка Face ID
   const bioEnableNowBtn = document.getElementById('bioEnableNowBtn');
   if (bioEnableNowBtn) {
     bioEnableNowBtn.onclick = async () => {
@@ -1789,6 +1824,7 @@
   const bioSkipBtn = document.getElementById('bioSkipBtn');
   if (bioSkipBtn) bioSkipBtn.onclick = () => enterApp();
 
+  // 4. Кнопки Face ID и выхода (ПК-сайдбар + мобильное меню ☰)
   let bioToggleBtn = null;
   let bioAvail = false;
 
@@ -1908,6 +1944,7 @@
   });
   setTimeout(ensureMobileAuth, 100);
 
+  // 5. Автоблокировка после 10 минут в фоне
   let hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {

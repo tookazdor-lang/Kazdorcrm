@@ -1306,6 +1306,43 @@
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
 <aside class="cart" id="cart" style="display:none"></aside>
 
+<style id="gh-auth-style">
+  #authGate {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  #authGate[hidden] { display: none; }
+  .auth-card {
+    width: 100%; max-width: 380px; background: var(--panel);
+    border: 1px solid var(--line-strong); border-radius: 18px;
+    padding: 28px 24px; box-shadow: var(--shadow-lg);
+    display: grid; gap: 14px;
+  }
+  .auth-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 20px; font-weight: 800; letter-spacing: -.02em;
+  }
+  .auth-logo i {
+    display: inline-grid; place-items: center; width: 34px; height: 34px;
+    border-radius: 10px; background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff; font-style: normal; font-size: 16px;
+  }
+  .auth-err { color: var(--bad); font-size: 13px; min-height: 18px; }
+  .auth-card input { width: 100%; padding: 11px 12px; font-size: 16px; }
+  .auth-card .btn { width: 100%; padding: 12px 14px; font-size: 15px; }
+  .bio-icon {
+    width: 60px; height: 60px; margin: 6px auto 2px; border-radius: 16px;
+    background: var(--accent-soft); color: var(--accent);
+    display: grid; place-items: center;
+  }
+  .auth-center { text-align: center; }
+  .auth-stack { display: grid; gap: 10px; }
+  .auth-stack[hidden] { display: none; }
+  #logoutBtn, #bioToggleBtn { width: 100%; justify-content: center; margin-top: 4px; font-size: 12.5px; }
+</style>
+
+
 <div id="authGate" hidden>
   <div class="auth-card">
     <div class="auth-logo"><i>K</i> Kazdor CRM</div>
@@ -6555,7 +6592,10 @@ try { if (localStorage.getItem('kz_nolab') === '1') document.body.classList.add(
 buildDrawer();
 updCur();
 syncBackState();
-load(false);
+if (localStorage.getItem('kz_api_token_v1') && (!localStorage.getItem('kz_bio_cred_v1') || sessionStorage.getItem('kz_bio_unlocked_v1') === '1')) {
+  load(false);
+}
+;
 </script>
 </body>
 </html>

@@ -1626,6 +1626,7 @@
   }
 
   function setAuthMode(mode, msg) {
+    currentAuthMode = mode;
     const gate = document.getElementById('authGate');
     const err = document.getElementById('authErr');
     const f = document.getElementById('authForm');
@@ -1639,6 +1640,13 @@
     if (mode === 'pass') {
       const inp = document.getElementById('authPass');
       if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 50); }
+    } else if (mode === 'bio') {
+      const btn = document.getElementById('bioLoginBtn');
+      if (btn && !btn.disabled) {
+        setTimeout(() => {
+          if (currentAuthMode === 'bio' && !btn.disabled) btn.click();
+        }, 120);
+      }
     }
   }
 

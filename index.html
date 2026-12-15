@@ -1551,19 +1551,15 @@
   const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzJaprA1V6GwANL8jnOFq-7yJQergYzq5YxuQhlqWbIG7lDWLsU2f4xLrb-GpF3klLl/exec';
   const TOKEN_KEY = 'kz_api_token_v1';
   const BIO_KEY = 'kz_bio_cred_v1';
-  const UNLOCK_UNTIL_KEY = 'kz_bio_until_v1';
-  const UNLOCK_TTL_MS = 12 * 60 * 60 * 1000; // действует 12 часов после подтверждения Face ID
+  const UNLOCK_KEY = 'kz_bio_unlocked_v1';
 
   const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } };
   const setToken = t => { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} };
   const getBioId = () => { try { return localStorage.getItem(BIO_KEY) || ''; } catch (e) { return ''; } };
   const setBioId = id => { try { id ? localStorage.setItem(BIO_KEY, id) : localStorage.removeItem(BIO_KEY); } catch (e) {} };
-  const isUnlocked = () => {
-    try { return Number(localStorage.getItem(UNLOCK_UNTIL_KEY) || '0') > Date.now(); } catch (e) { return false; }
-  };
-  const setUnlocked = on => {
-    try { on ? localStorage.setItem(UNLOCK_UNTIL_KEY, String(Date.now() + UNLOCK_TTL_MS)) : localStorage.removeItem(UNLOCK_UNTIL_KEY); } catch (e) {}
-  };
+  const isUnlocked = () => { try { return sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) { return false; } };
+  const setUnlocked = on => { try { on ? sessionStorage.setItem(UNLOCK_KEY, '1') : sessionStorage.removeItem(UNLOCK_KEY); } catch (e) {} };
+
 
   const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
   const fromB64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
@@ -6756,7 +6752,7 @@ try { if (localStorage.getItem('kz_nolab') === '1') document.body.classList.add(
 buildDrawer();
 updCur();
 syncBackState();
-if (localStorage.getItem('kz_api_token_v1') && (!localStorage.getItem('kz_bio_cred_v1') || Number(localStorage.getItem('kz_bio_until_v1') || '0') > Date.now())) {
+if (localStorage.getItem('kz_api_token_v1') && (!localStorage.getItem('kz_bio_cred_v1') || sessionStorage.getItem('kz_bio_unlocked_v1') === '1')) {
   load(false);
 }
 ;

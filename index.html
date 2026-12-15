@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<link rel="manifest" href="manifest.json">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1073,6 +1072,200 @@
   nav [data-tab="pnl"], #drawer [data-go="pnl"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='22 7 13.5 15.5 8.5 10.5 2 17'/%3E%3Cpolyline points='16 7 22 7 22 13'/%3E%3C/svg%3E"); }
   nav [data-tab="dq"], #drawer [data-go="dq"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E"); }
 </style>
+<style id="mobile-compact-v2">
+  /* Стили блока Face ID и выхода в мобильном меню */
+  .d-auth {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 8px;
+  }
+  .d-auth-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .d-auth-row .btn {
+    flex: 1 1 auto;
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  .d-auth-msg {
+    font-size: 12px;
+    color: var(--muted);
+    min-height: 0;
+  }
+  .d-auth-msg.bad { color: var(--bad); }
+  .d-auth-msg.good { color: var(--good); }
+
+  @media (max-width: 760px) {
+    html, body {
+      font-size: 13px !important;
+      line-height: 1.4 !important;
+    }
+
+    /* Компактная шапка */
+    .bar { padding: 7px 10px !important; gap: 6px !important; }
+    h1 { font-size: 15px !important; }
+    h1::before { width: 25px; height: 25px; font-size: 13px; margin-right: 7px; border-radius: 7px; }
+    .menu-btn, .back-btn, .gsearch-btn, #reload {
+      width: 34px !important; height: 34px !important; border-radius: 9px !important; font-size: 16px !important;
+    }
+    .curtab { font-size: 12px !important; max-width: 34vw !important; }
+
+    /* Основной контейнер и шапка раздела */
+    main#app { padding: 8px 9px calc(84px + env(safe-area-inset-bottom)) !important; }
+    .phead { margin: 0 0 10px !important; padding-bottom: 8px !important; gap: 6px !important; }
+    .phead h2 { font-size: 17px !important; line-height: 1.2; }
+    .phead p { font-size: 11.5px !important; margin-top: 2px !important; line-height: 1.35; }
+    .phead .pdate { font-size: 10.5px !important; padding: 3px 8px !important; }
+    .phead .pbtn { display: none !important; }
+    .sec-t { font-size: 14.5px !important; margin: 14px 0 7px !important; }
+
+    /* Поля и кнопки: без авто-зума на iOS, но компактной высоты */
+    label { font-size: 11px !important; gap: 2px !important; }
+    input, select, textarea, .mbox input, .mbox select, #cart input {
+      font-size: 16px !important;
+      padding: 5px 8px !important;
+      height: 34px;
+      line-height: 1.2;
+    }
+    .btn { padding: 7px 11px !important; font-size: 12.5px !important; }
+    .btn.sm { padding: 5px 9px !important; font-size: 12px !important; }
+
+    /* Блок выбора периодов А / Б */
+    .per-bar { padding: 10px 11px !important; gap: 8px !important; margin-bottom: 10px !important; border-radius: 12px !important; }
+    .per-row { gap: 6px !important; }
+    .per-row.cmp-row { padding-top: 8px !important; }
+    .per-tag { height: auto !important; padding: 3px 7px !important; font-size: 10px !important; }
+    .per-bar .seg {
+      width: 100%;
+      flex-wrap: nowrap !important;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .per-bar .seg::-webkit-scrollbar { display: none; }
+    .per-bar .seg button { flex: none; padding: 5px 9px !important; font-size: 12px !important; }
+    .per-row label { flex: 1 1 calc(50% - 4px) !important; min-width: 0 !important; }
+    .per-info { font-size: 11.5px !important; gap: 4px 10px !important; padding-top: 6px !important; }
+    .per-pill { font-size: 11px !important; padding: 1px 7px !important; }
+
+    /* Обычные фильтры: по 2 в ряд там, где удобно */
+    .filters { gap: 7px !important; margin-bottom: 10px !important; }
+    .filters label { flex: 1 1 calc(50% - 4px) !important; min-width: 0 !important; }
+    .filters label:has(#f-q), .filters label:has(#dq-q) { flex: 1 1 100% !important; }
+    .seg button { padding: 5px 8px !important; font-size: 12px !important; }
+    .chk { font-size: 12.5px !important; padding-bottom: 2px !important; }
+
+    /* KPI и плитки строго в 2 аккуратные колонки */
+    .kpis, .kpis.kd, .dsh-hero {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+      margin-bottom: 10px !important;
+    }
+    .kpi { padding: 10px 11px !important; border-radius: 11px !important; }
+    .kpi .v { font-size: 15.5px !important; line-height: 1.2 !important; }
+    .kpi .l { font-size: 11px !important; margin-top: 3px !important; line-height: 1.25; }
+    .kpi .d { font-size: 10.5px !important; margin-top: 3px !important; line-height: 1.3; }
+    .kpi .sp { margin-top: 5px !important; }
+    .kpi .sp svg { height: 22px; width: 78px; }
+
+    .tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+      margin-bottom: 10px !important;
+    }
+    .tile { padding: 9px 10px !important; border-radius: 11px !important; }
+    .tile .v { font-size: 17px !important; line-height: 1.15; }
+    .tile .l { font-size: 11px !important; line-height: 1.25; margin-top: 2px; }
+    .tile .s { font-size: 10.5px !important; margin-top: 2px; }
+
+    /* Карточки, уведомления, рейтинги */
+    .card { padding: 12px 12px !important; margin-bottom: 10px !important; border-radius: 12px !important; -webkit-overflow-scrolling: touch; }
+    .card h2 { font-size: 14px !important; margin-bottom: 8px !important; }
+    .dsum { padding: 10px 12px !important; font-size: 12px !important; line-height: 1.4 !important; margin-bottom: 10px !important; }
+    .dsum .dsh { font-size: 12.5px !important; }
+    .attn { gap: 6px !important; margin-bottom: 10px !important; }
+    .ai { padding: 9px 11px !important; gap: 8px !important; border-radius: 10px !important; }
+    .ai .at { font-size: 12.5px !important; line-height: 1.3; }
+    .ai .ad { font-size: 11.5px !important; line-height: 1.3; }
+    .ai .go { font-size: 11.5px !important; }
+    .ins > div { padding: 8px 10px !important; font-size: 12px !important; }
+    .rk { padding: 7px 2px !important; }
+    .rkh { font-size: 12.5px !important; }
+    .rks { font-size: 11px !important; }
+    .kv { padding: 7px 0 !important; font-size: 12.5px !important; }
+    .kv small { font-size: 11px !important; }
+    .note { font-size: 11.5px !important; line-height: 1.35; }
+    .legend { font-size: 11px !important; }
+    .bd { font-size: 10.5px !important; padding: 1px 7px !important; }
+
+    /* Графики */
+    .months { height: 150px !important; padding-top: 20px !important; gap: 4px !important; }
+    .m { min-width: 34px !important; }
+    .mv, .m small { font-size: 10px !important; }
+    .wk { height: 130px !important; gap: 5px !important; }
+    .wk > div, .wk i b { font-size: 10px !important; }
+    .dchart { height: 190px !important; padding-top: 38px !important; }
+
+    /* Таблицы (P&L, Сравнение, Товары <-> Города, Закупки, Качество данных) */
+    table, table.fit { font-size: 11.5px !important; }
+    th, td, table.fit th, table.fit td { padding: 6px 7px !important; }
+    th { font-size: 10px !important; }
+    table.pl td:first-child, table.pl th:first-child { min-width: 132px !important; max-width: 156px !important; white-space: normal !important; }
+    .plbar { gap: 6px !important; }
+
+    /* Блок «Товары <-> Города» на телефоне */
+    .tg-card { padding: 12px !important; }
+    .tg-top { gap: 8px !important; margin-bottom: 8px !important; }
+    .tg-top .seg { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .tg-top .seg button { padding: 6px 4px !important; font-size: 11px !important; text-align: center; }
+    .tg-ctrl { padding: 9px 10px !important; gap: 7px !important; margin-bottom: 8px !important; }
+    .tg-chips { flex-wrap: nowrap !important; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .tg-chips::-webkit-scrollbar { display: none; }
+    .tg-chip { flex: none; font-size: 11.5px !important; padding: 4px 9px !important; }
+    .tg-banner { padding: 9px 11px !important; gap: 6px !important; }
+    .tg-banner .tg-bt { font-size: 13px !important; }
+    .tg-banner .tg-bs { font-size: 11px !important; }
+    .tg-summary { font-size: 11.5px !important; }
+    .tg-tbl-wrap { -webkit-overflow-scrolling: touch; }
+    .tg-tbl { font-size: 11.5px !important; min-width: 560px; }
+    .tg-sub { font-size: 10.5px !important; }
+    .tg-link { font-size: 10.5px !important; padding: 2px 6px !important; }
+
+    /* Списки и карточки остальных вкладок */
+    .srow, .strow, .clrow, .drow, .abrow, .prow, .pc, .mcard { padding: 10px 11px !important; border-radius: 11px !important; }
+    .srow .nm, .strow .nm, .clrow .nm, .drow .nm, .abrow .nm, .prow .nm, .pc .nm, .nm2 { font-size: 13px !important; }
+    .srow .cd, .strow .cd, .clrow .cd, .drow .cd, .abrow .cd, .prow .cd, .pc .cd, .cd2 { font-size: 11px !important; }
+    .srow .sum, .strow .sum, .clrow .c, .drow .sum, .abrow .c, .prow .sum { font-size: 13px !important; }
+    .mgrid b { font-size: 12.5px !important; }
+    .mgrid small { font-size: 10.5px !important; }
+    .kanban { grid-template-columns: repeat(4, minmax(235px, 82vw)) !important; gap: 10px !important; }
+
+    /* Мобильное выдвижное меню */
+    .dpanel { padding: 11px !important; }
+    .dgrid { gap: 7px !important; }
+    .dgrid button { padding: 9px 10px !important; font-size: 12.5px !important; min-height: 40px !important; border-radius: 10px !important; gap: 8px !important; }
+    .dgrid button::before { width: 17px !important; height: 17px !important; }
+
+    /* Модальные карточки */
+    .mbox { font-size: 13px !important; padding: 0 12px calc(22px + env(safe-area-inset-bottom)) !important; }
+    .mbox:not(.gsearch-box) > h2 { font-size: 17px !important; padding: 14px 48px 5px 0 !important; }
+    .mbox:not(.gsearch-box) > h2 + .cd { font-size: 12px !important; padding-bottom: 8px !important; margin-bottom: 10px !important; }
+    .mbox .facts { gap: 7px !important; margin: 10px 0 14px !important; }
+    .mbox .fact { padding: 9px 11px !important; }
+    .mbox .fact .l { font-size: 10px !important; }
+    .mbox .fact .v { font-size: 14px !important; }
+    .mbox h3 { font-size: 14px !important; margin: 16px 0 8px !important; }
+    .mbox table { font-size: 11.5px !important; }
+    .mbox table th, .mbox table td { padding: 7px 6px !important; }
+    .mtabs { margin: 12px 0 4px !important; padding: 4px !important; }
+    .mtabs button { padding: 6px 10px !important; font-size: 12px !important; }
+  }
+</style>
+
 </head>
 <body>
 <header>
@@ -1136,10 +1329,441 @@
     color: #fff; font-style: normal; font-size: 16px;
   }
   .auth-err { color: var(--bad); font-size: 13px; min-height: 18px; }
-  .auth-card input { width: 100%; padding: 11px 12px; font-size: 15px; }
-  .auth-card .btn { width: 100%; padding: 11px 14px; font-size: 14.5px; }
-  #logoutBtn { width: 100%; justify-content: center; margin-top: 4px; font-size: 12.5px; }
+  .auth-card input { width: 100%; padding: 11px 12px; font-size: 16px; }
+  .auth-card .btn { width: 100%; padding: 12px 14px; font-size: 15px; }
+  .bio-icon {
+    width: 60px; height: 60px; margin: 6px auto 2px; border-radius: 16px;
+    background: var(--accent-soft); color: var(--accent);
+    display: grid; place-items: center;
+  }
+  .auth-center { text-align: center; }
+  .auth-stack { display: grid; gap: 10px; }
+  .auth-stack[hidden] { display: none; }
+  #logoutBtn, #bioToggleBtn { width: 100%; justify-content: center; margin-top: 4px; font-size: 12.5px; }
 </style>
+
+<div id="authGate" hidden>
+  <div class="auth-card">
+    <div class="auth-logo"><i>K</i> Kazdor CRM</div>
+
+    <!-- Режим 1: Вход по паролю -->
+    <form class="auth-stack" id="authForm">
+      <div class="note" style="margin:0">Введите пароль доступа к данным компании.</div>
+      <input type="password" id="authPass" placeholder="Пароль доступа" autocomplete="current-password" required>
+      <button type="submit" class="btn" id="authSubmit">Войти</button>
+    </form>
+
+    <!-- Режим 2: Разблокировка по Face ID / Touch ID -->
+    <div class="auth-stack auth-center" id="bioUnlockBox" hidden>
+      <div class="bio-icon" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+          <path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>
+        </svg>
+      </div>
+      <div class="note" style="margin:0">Подтвердите вход с помощью Face ID / Touch ID.</div>
+      <button type="button" class="btn" id="bioLoginBtn">Войти по Face ID / Touch ID</button>
+      <button type="button" class="btn ghost" id="bioUsePassBtn">Войти по паролю</button>
+    </div>
+
+    <!-- Режим 3: Предложение включить Face ID сразу после первого входа -->
+    <div class="auth-stack auth-center" id="bioSetupBox" hidden>
+      <div class="bio-icon" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+          <path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>
+        </svg>
+      </div>
+      <div style="font-weight:700;font-size:16px">Включить вход по Face ID?</div>
+      <div class="note" style="margin:0">В следующий раз не придётся вводить пароль — достаточно посмотреть в камеру.</div>
+      <button type="button" class="btn" id="bioEnableNowBtn">Включить Face ID / Touch ID</button>
+      <button type="button" class="btn ghost" id="bioSkipBtn">Не сейчас</button>
+    </div>
+
+    <div class="auth-err" id="authErr"></div>
+  </div>
+</div>
+
+<script id="gh-api-bridge">
+(function () {
+  if (window.google && window.google.script && window.google.script.run) return;
+
+  const GAS_API_URL = 'ВСТАВЬТЕ_СЮДА_URL_ИЗ_GAS';
+  const TOKEN_KEY = 'kz_api_token_v1';
+  const BIO_KEY = 'kz_bio_cred_v1';
+  const UNLOCK_KEY = 'kz_bio_unlocked_v1';
+  const LOCK_AFTER_MS = 10 * 60 * 1000; // автоблокировка после 10 минут в фоне
+
+  const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } };
+  const setToken = t => { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} };
+  const getBioId = () => { try { return localStorage.getItem(BIO_KEY) || ''; } catch (e) { return ''; } };
+  const setBioId = id => { try { id ? localStorage.setItem(BIO_KEY, id) : localStorage.removeItem(BIO_KEY); } catch (e) {} };
+  const isUnlocked = () => { try { return sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (e) { return false; } };
+  const setUnlocked = on => { try { on ? sessionStorage.setItem(UNLOCK_KEY, '1') : sessionStorage.removeItem(UNLOCK_KEY); } catch (e) {} };
+
+  const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const fromB64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+
+  async function bioSupported() {
+    if (!window.PublicKeyCredential || !navigator.credentials) return false;
+    try {
+      return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function registerBio() {
+    const challenge = new Uint8Array(32);
+    crypto.getRandomValues(challenge);
+    const userId = new Uint8Array(16);
+    crypto.getRandomValues(userId);
+
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge,
+        rp: { name: 'Kazdor CRM', id: location.hostname },
+        user: { id: userId, name: 'kazdor-crm', displayName: 'Kazdor CRM' },
+        pubKeyCredParams: [
+          { type: 'public-key', alg: -7 },   // ES256 (iOS Face ID / Touch ID / Android)
+          { type: 'public-key', alg: -257 }, // RS256 (Windows Hello)
+        ],
+        authenticatorSelection: {
+          authenticatorAttachment: 'platform',
+          userVerification: 'required',
+          residentKey: 'preferred',
+        },
+        timeout: 60000,
+      },
+    });
+    if (!cred || !cred.rawId) throw new Error('Не удалось зарегистрировать Face ID');
+    setBioId(toB64(cred.rawId));
+    setUnlocked(true);
+    syncBioButton();
+  }
+
+  async function verifyBio() {
+    const id = getBioId();
+    if (!id) throw new Error('Face ID не настроен');
+    const challenge = new Uint8Array(32);
+    crypto.getRandomValues(challenge);
+
+    const assertion = await navigator.credentials.get({
+      publicKey: {
+        challenge,
+        rpId: location.hostname,
+        allowCredentials: [{ type: 'public-key', id: fromB64(id) }],
+        userVerification: 'required',
+        timeout: 60000,
+      },
+    });
+    if (!assertion) throw new Error('Проверка отменена');
+    setUnlocked(true);
+  }
+
+  function setAuthMode(mode, msg) {
+    const gate = document.getElementById('authGate');
+    const err = document.getElementById('authErr');
+    const f = document.getElementById('authForm');
+    const u = document.getElementById('bioUnlockBox');
+    const s = document.getElementById('bioSetupBox');
+    if (f) f.hidden = mode !== 'pass';
+    if (u) u.hidden = mode !== 'bio';
+    if (s) s.hidden = mode !== 'setup';
+    if (err) err.textContent = msg || '';
+    if (gate) gate.hidden = false;
+    if (mode === 'pass') {
+      const inp = document.getElementById('authPass');
+      if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 50); }
+    }
+  }
+
+  function hideAuth() {
+    const gate = document.getElementById('authGate');
+    if (gate) gate.hidden = true;
+  }
+
+  function needsUnlock() {
+    return !getToken() || (!!getBioId() && !isUnlocked());
+  }
+
+  function enterApp() {
+    hideAuth();
+    syncBioButton();
+    if (typeof load === 'function') load(false);
+  }
+
+  async function callApi(action, force) {
+    if (needsUnlock()) {
+      setAuthMode(getToken() && getBioId() ? 'bio' : 'pass', '');
+      throw new Error('Требуется вход');
+    }
+    const url = GAS_API_URL
+      + '?action=' + encodeURIComponent(action)
+      + '&force=' + (force ? '1' : '0')
+      + '&token=' + encodeURIComponent(getToken());
+
+    const resp = await fetch(url, { method: 'GET', redirect: 'follow' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const json = await resp.json();
+
+    if (!json || !json.ok) {
+      if (json && json.code === 401) {
+        setToken('');
+        setUnlocked(false);
+        setAuthMode('pass', 'Неверный или устаревший пароль. Введите заново.');
+      }
+      throw new Error((json && json.error) || 'Ошибка сервера');
+    }
+    return json.data;
+  }
+
+  function makeRunner(okFn, errFn) {
+    const run = (action, force) => {
+      callApi(action, !!force).then(
+        data => { if (okFn) okFn(data); },
+        err => { if (errFn) errFn(err); }
+      );
+    };
+    return {
+      withSuccessHandler: fn => makeRunner(fn, errFn),
+      withFailureHandler: fn => makeRunner(okFn, fn),
+      webGetData: force => run('data', force),
+      webGetExpenses: force => run('exp', force),
+      webGetPriceExtra: force => run('price', force),
+      webGetQuality: force => run('dq', force),
+      webGetAnalysis: force => callApi('price', !!force).then(r => okFn && okFn(r.analysis), err => errFn && errFn(err)),
+      webGetPurchase: force => callApi('price', !!force).then(r => okFn && okFn(r.purchase), err => errFn && errFn(err)),
+    };
+  }
+
+  window.google = { script: { run: makeRunner(null, null) } };
+
+  // 1. Вход по паролю
+  const form = document.getElementById('authForm');
+  if (form) {
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const inp = document.getElementById('authPass');
+      const btn = document.getElementById('authSubmit');
+      const err = document.getElementById('authErr');
+      const val = (inp.value || '').trim();
+      if (!val) return;
+      btn.disabled = true;
+      btn.textContent = 'Проверяю…';
+      err.textContent = '';
+      try {
+        const url = GAS_API_URL + '?action=ping&token=' + encodeURIComponent(val);
+        const resp = await fetch(url, { method: 'GET', redirect: 'follow' });
+        const json = await resp.json();
+        if (!json || !json.ok) {
+          err.textContent = (json && json.error) || 'Неверный пароль';
+        } else {
+          setToken(val);
+          setUnlocked(true);
+          if (!getBioId() && await bioSupported()) {
+            setAuthMode('setup', '');
+          } else {
+            enterApp();
+          }
+        }
+      } catch (ex) {
+        err.textContent = 'Нет связи с сервером: ' + (ex.message || ex);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Войти';
+      }
+    };
+  }
+
+  // 2. Вход по Face ID / Touch ID
+  const bioLoginBtn = document.getElementById('bioLoginBtn');
+  if (bioLoginBtn) {
+    bioLoginBtn.onclick = async () => {
+      const err = document.getElementById('authErr');
+      bioLoginBtn.disabled = true;
+      err.textContent = '';
+      try {
+        await verifyBio();
+        enterApp();
+      } catch (ex) {
+        err.textContent = 'Не удалось подтвердить Face ID. Попробуйте ещё раз или войдите по паролю.';
+      } finally {
+        bioLoginBtn.disabled = false;
+      }
+    };
+  }
+
+  const bioUsePassBtn = document.getElementById('bioUsePassBtn');
+  if (bioUsePassBtn) {
+    bioUsePassBtn.onclick = () => setAuthMode('pass', '');
+  }
+
+  // 3. Первичная привязка Face ID после ввода пароля
+  const bioEnableNowBtn = document.getElementById('bioEnableNowBtn');
+  if (bioEnableNowBtn) {
+    bioEnableNowBtn.onclick = async () => {
+      const err = document.getElementById('authErr');
+      bioEnableNowBtn.disabled = true;
+      err.textContent = '';
+      try {
+        await registerBio();
+        enterApp();
+      } catch (ex) {
+        err.textContent = 'Face ID не включён (' + (ex.name || 'отменено') + '). Можно включить позже в меню.';
+        bioEnableNowBtn.disabled = false;
+      }
+    };
+  }
+
+  const bioSkipBtn = document.getElementById('bioSkipBtn');
+  if (bioSkipBtn) bioSkipBtn.onclick = () => enterApp();
+
+  // 4. Кнопки управления Face ID и выхода (ПК-сайдбар + мобильное меню ☰)
+  let bioToggleBtn = null;
+  let bioAvail = false;
+
+  function syncBioButton() {
+    const enabled = !!getBioId();
+    if (bioToggleBtn) {
+      bioToggleBtn.hidden = !bioAvail;
+      bioToggleBtn.textContent = enabled ? 'Face ID: включён ✓' : 'Включить Face ID';
+    }
+    const mobBio = document.getElementById('mobBioBtn');
+    const mobLock = document.getElementById('mobLockBtn');
+    if (mobBio) {
+      mobBio.hidden = !bioAvail;
+      mobBio.textContent = enabled ? 'Face ID: включён ✓' : 'Включить Face ID';
+      mobBio.classList.toggle('good', enabled);
+    }
+    if (mobLock) {
+      mobLock.hidden = !enabled;
+    }
+  }
+
+  function doLogout() {
+    setToken('');
+    setBioId('');
+    setUnlocked(false);
+    if (typeof IDB !== 'undefined') { IDB.del('main'); IDB.del('exp'); IDB.del('price'); }
+    location.reload();
+  }
+
+  function ensureMobileAuth() {
+    const panel = document.querySelector('#drawer .dpanel');
+    if (!panel) return;
+    if (!document.getElementById('mobAuthBox')) {
+      const box = document.createElement('div');
+      box.id = 'mobAuthBox';
+      box.className = 'd-auth';
+      box.innerHTML =
+        '<div class="d-auth-row">' +
+          '<button type="button" class="btn ghost sm" id="mobBioBtn" hidden>Включить Face ID</button>' +
+          '<button type="button" class="btn ghost sm" id="mobLockBtn" hidden>Заблокировать</button>' +
+          '<button type="button" class="btn ghost sm" id="mobLogoutBtn">Выйти</button>' +
+        '</div>' +
+        '<div class="d-auth-msg" id="mobBioMsg"></div>';
+      panel.appendChild(box);
+
+      const mobBio = document.getElementById('mobBioBtn');
+      const mobLock = document.getElementById('mobLockBtn');
+      const mobOut = document.getElementById('mobLogoutBtn');
+      const mobMsg = document.getElementById('mobBioMsg');
+
+      mobBio.onclick = async () => {
+        mobMsg.className = 'd-auth-msg';
+        mobMsg.textContent = '';
+        if (getBioId()) {
+          setBioId('');
+          syncBioButton();
+          mobMsg.textContent = 'Face ID отключён на этом устройстве.';
+          return;
+        }
+        mobBio.disabled = true;
+        try {
+          await registerBio();
+          mobMsg.className = 'd-auth-msg good';
+          mobMsg.textContent = 'Face ID / Touch ID включён ✓';
+        } catch (ex) {
+          mobMsg.className = 'd-auth-msg bad';
+          mobMsg.textContent = 'Не удалось включить (' + (ex.name || 'отменено') + '). Проверьте, что сайт открыт в Safari/Chrome, а не внутри мессенджера.';
+        } finally {
+          mobBio.disabled = false;
+        }
+      };
+
+      mobLock.onclick = () => {
+        const dr = document.getElementById('drawer');
+        if (dr) dr.hidden = true;
+        setUnlocked(false);
+        setAuthMode('bio', '');
+      };
+
+      mobOut.onclick = doLogout;
+    }
+    syncBioButton();
+  }
+
+  const reloadBtn = document.getElementById('reload');
+  if (reloadBtn && reloadBtn.parentNode) {
+    bioToggleBtn = document.createElement('button');
+    bioToggleBtn.type = 'button';
+    bioToggleBtn.id = 'bioToggleBtn';
+    bioToggleBtn.className = 'btn ghost nomob';
+    bioToggleBtn.hidden = true;
+    bioToggleBtn.onclick = async () => {
+      if (getBioId()) {
+        setBioId('');
+        syncBioButton();
+      } else {
+        try { await registerBio(); } catch (e) {}
+      }
+    };
+    reloadBtn.after(bioToggleBtn);
+
+    const out = document.createElement('button');
+    out.type = 'button';
+    out.id = 'logoutBtn';
+    out.className = 'btn ghost nomob';
+    out.textContent = 'Выйти';
+    out.onclick = doLogout;
+    bioToggleBtn.after(out);
+  }
+
+  bioSupported().then(ok => {
+    bioAvail = !!ok;
+    ensureMobileAuth();
+    syncBioButton();
+  });
+
+  // Подстраховка: при каждом открытии мобильного меню проверяем, что кнопки на месте
+  document.addEventListener('click', e => {
+    if (e.target.closest('#menuBtn')) setTimeout(ensureMobileAuth, 0);
+  });
+  setTimeout(ensureMobileAuth, 100);
+
+  // 5. Автоблокировка, если приложение пролежало в фоне больше 10 минут
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      hiddenAt = Date.now();
+    } else if (hiddenAt && getBioId() && Date.now() - hiddenAt > LOCK_AFTER_MS) {
+      setUnlocked(false);
+      setAuthMode('bio', '');
+    }
+  });
+
+  // Стартовое состояние экрана входа
+  if (!getToken()) {
+    setAuthMode('pass', '');
+  } else if (getBioId() && !isUnlocked()) {
+    setAuthMode('bio', '');
+  }
+})();
+</script>
+
 
 <div id="authGate" hidden>
   <form class="auth-card" id="authForm">
@@ -3078,7 +3702,33 @@ function viewOverview() {
   </div>`;
 
   if (!rows.length) {
-    return renderPeriodBar() + kpisHtml + '<div class="card empty">Нет продаж за выбранный Период А и фильтры.</div>';
+      return renderPeriodBar() +
+    kpisHtml +
+    `<h2 style="font-size:16px;margin:4px 0 8px">Требует внимания</h2>` +
+    attention(rows, T) +
+    `<div class="card"><h2>Выручка и прибыль по месяцам (Период А)</h2>
+      ${keys.length ? `<div class="months">${keys.map(k => {
+        const o = byMonth.get(k), h = o.rev / maxM * 100, mg = o.rev ? o.pr / o.rev : 0;
+        return `<div class="m" title="${monthLabel(k)}: выручка ${fmt(o.rev)}, прибыль ${fmt(o.pr)}, маржа ${(mg * 100).toFixed(1)}%"><div class="bars"><div class="rev" style="height:${h}%"><span class="mv">${fmtM(o.rev)}</span><div class="pr" style="height:${Math.max(0, mg * 100)}%"></div></div></div><small>${monthLabel(k)}</small><small class="${mcls(mg)}">${(mg * 100).toFixed(0)}%</small></div>`;
+      }).join('')}</div>
+      <div class="legend"><i style="background:var(--accent)"></i>выручка<i style="background:var(--good)"></i>прибыль (доля внутри столбца), внизу маржа</div>` : '<div class="empty">Нет данных</div>'}
+    </div>
+    <div class="sec-t">Операционные показатели</div>
+    <div class="kpis">
+      ${kc(fmt(rows.length), '', 'Товарных строк продано', 'в реализации в среднем ' + fmt1(rows.length / (T.n || 1)) + ' поз.')}
+      ${kc(fmt1(T.qty) + ' шт', '', 'Всего единиц отгружено', PT ? perDelta(T.qty, PT.qty, { label: cmpLbl }) : '')}
+      ${kc(fmtM(T.rev / (days || 1)) + ' ₸', '', 'Выручка за торговый день', days + ' дней с продажами')}
+      ${kc(fmtM(T.prof / (T.n || 1)) + ' ₸', T.prof >= 0 ? 'good' : 'bad', 'Прибыль с одной реализации', '')}
+    </div>
+    <div class="rep-split">${conc}${week}</div>
+    <div class="grid2">
+      ${rank('Топ клиентов', rows, 'cl', 'gocl', T.rev, { hint: 'Нажмите на клиента, чтобы открыть его продажи' })}
+      ${rank('Менеджеры', rows, 'mgr', 'per_fmgr', T.rev, { hint: 'Нажмите на менеджера, чтобы отфильтровать Обзор' })}
+      ${rank('Группы товаров', rows, 'grp', 'per_fgrp', T.rev, { hint: 'Нажмите на группу, чтобы отфильтровать Обзор' })}
+      ${rank('Города (с учётом базы клиентов)', rows, 'cityEff', 'tg_pickcity', T.rev, { hint: 'Нажмите на город, чтобы открыть все его товары в блоке ниже' })}
+      ${rank('Ценовая политика', rows, 'pol', '', T.rev)}
+    </div>` +
+    renderTgSection();
   }
 
   // Концентрация клиентов

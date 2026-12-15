@@ -1306,42 +1306,6 @@
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
 <aside class="cart" id="cart" style="display:none"></aside>
 
-<style id="gh-auth-style">
-  #authGate {
-    position: fixed; inset: 0; z-index: 9999;
-    background: var(--bg);
-    display: flex; align-items: center; justify-content: center; padding: 20px;
-  }
-  #authGate[hidden] { display: none; }
-  .auth-card {
-    width: 100%; max-width: 380px; background: var(--panel);
-    border: 1px solid var(--line-strong); border-radius: 18px;
-    padding: 28px 24px; box-shadow: var(--shadow-lg);
-    display: grid; gap: 14px;
-  }
-  .auth-logo {
-    display: flex; align-items: center; gap: 10px;
-    font-size: 20px; font-weight: 800; letter-spacing: -.02em;
-  }
-  .auth-logo i {
-    display: inline-grid; place-items: center; width: 34px; height: 34px;
-    border-radius: 10px; background: linear-gradient(135deg, #2563eb, #1d4ed8);
-    color: #fff; font-style: normal; font-size: 16px;
-  }
-  .auth-err { color: var(--bad); font-size: 13px; min-height: 18px; }
-  .auth-card input { width: 100%; padding: 11px 12px; font-size: 16px; }
-  .auth-card .btn { width: 100%; padding: 12px 14px; font-size: 15px; }
-  .bio-icon {
-    width: 60px; height: 60px; margin: 6px auto 2px; border-radius: 16px;
-    background: var(--accent-soft); color: var(--accent);
-    display: grid; place-items: center;
-  }
-  .auth-center { text-align: center; }
-  .auth-stack { display: grid; gap: 10px; }
-  .auth-stack[hidden] { display: none; }
-  #logoutBtn, #bioToggleBtn { width: 100%; justify-content: center; margin-top: 4px; font-size: 12.5px; }
-</style>
-
 <div id="authGate" hidden>
   <div class="auth-card">
     <div class="auth-logo"><i>K</i> Kazdor CRM</div>
@@ -1394,7 +1358,7 @@
   const TOKEN_KEY = 'kz_api_token_v1';
   const BIO_KEY = 'kz_bio_cred_v1';
   const UNLOCK_KEY = 'kz_bio_unlocked_v1';
-  const LOCK_AFTER_MS = 10 * 60 * 1000; // автоблокировка после 10 минут в фоне
+  const LOCK_AFTER_MS = 10 * 60 * 1000;
 
   const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } };
   const setToken = t => { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} };
@@ -1427,8 +1391,8 @@
         rp: { name: 'Kazdor CRM', id: location.hostname },
         user: { id: userId, name: 'kazdor-crm', displayName: 'Kazdor CRM' },
         pubKeyCredParams: [
-          { type: 'public-key', alg: -7 },   // ES256 (iOS Face ID / Touch ID / Android)
-          { type: 'public-key', alg: -257 }, // RS256 (Windows Hello)
+          { type: 'public-key', alg: -7 },
+          { type: 'public-key', alg: -257 },
         ],
         authenticatorSelection: {
           authenticatorAttachment: 'platform',
@@ -1495,6 +1459,25 @@
     if (typeof load === 'function') load(false);
   }
 
+  async function fetchGasJson(url) {
+    const resp = await fetch(url, {
+      method: 'GET',
+      mode: 'cors',
+      redirect: 'follow',
+      credentials: 'omit',
+      cache: 'no-store',
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const raw = await resp.text();
+    try {
+      return JSON.parse(raw);
+    } catch (e) {
+      const m = raw.match(/<title[^>]*>([^<]+)<\/title>/i);
+      const title = m ? m[1].trim() : 'HTML-страница';
+      throw new Error('Сервер вернул HTML вместо JSON (' + title + ').');
+    }
+  }
+
   async function callApi(action, force) {
     if (needsUnlock()) {
       setAuthMode(getToken() && getBioId() ? 'bio' : 'pass', '');
@@ -1505,10 +1488,7 @@
       + '&force=' + (force ? '1' : '0')
       + '&token=' + encodeURIComponent(getToken());
 
-    const resp = await fetch(url, { method: 'GET', redirect: 'follow' });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const json = await resp.json();
-
+    const json = await fetchGasJson(url);
     if (!json || !json.ok) {
       if (json && json.code === 401) {
         setToken('');
@@ -1541,7 +1521,6 @@
 
   window.google = { script: { run: makeRunner(null, null) } };
 
-  // 1. Вход по паролю
   const form = document.getElementById('authForm');
   if (form) {
     form.onsubmit = async e => {
@@ -1556,8 +1535,7 @@
       err.textContent = '';
       try {
         const url = GAS_API_URL + '?action=ping&token=' + encodeURIComponent(val);
-        const resp = await fetch(url, { method: 'GET', redirect: 'follow' });
-        const json = await resp.json();
+        const json = await fetchGasJson(url);
         if (!json || !json.ok) {
           err.textContent = (json && json.error) || 'Неверный пароль';
         } else {
@@ -1570,7 +1548,7 @@
           }
         }
       } catch (ex) {
-        err.textContent = 'Нет связи с сервером: ' + (ex.message || ex);
+        err.textContent = ex.message || String(ex);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Войти';
@@ -1578,7 +1556,6 @@
     };
   }
 
-  // 2. Вход по Face ID / Touch ID
   const bioLoginBtn = document.getElementById('bioLoginBtn');
   if (bioLoginBtn) {
     bioLoginBtn.onclick = async () => {
@@ -1597,11 +1574,8 @@
   }
 
   const bioUsePassBtn = document.getElementById('bioUsePassBtn');
-  if (bioUsePassBtn) {
-    bioUsePassBtn.onclick = () => setAuthMode('pass', '');
-  }
+  if (bioUsePassBtn) bioUsePassBtn.onclick = () => setAuthMode('pass', '');
 
-  // 3. Первичная привязка Face ID после ввода пароля
   const bioEnableNowBtn = document.getElementById('bioEnableNowBtn');
   if (bioEnableNowBtn) {
     bioEnableNowBtn.onclick = async () => {
@@ -1621,7 +1595,6 @@
   const bioSkipBtn = document.getElementById('bioSkipBtn');
   if (bioSkipBtn) bioSkipBtn.onclick = () => enterApp();
 
-  // 4. Кнопки управления Face ID и выхода (ПК-сайдбар + мобильное меню ☰)
   let bioToggleBtn = null;
   let bioAvail = false;
 
@@ -1638,9 +1611,7 @@
       mobBio.textContent = enabled ? 'Face ID: включён ✓' : 'Включить Face ID';
       mobBio.classList.toggle('good', enabled);
     }
-    if (mobLock) {
-      mobLock.hidden = !enabled;
-    }
+    if (mobLock) mobLock.hidden = !enabled;
   }
 
   function doLogout() {
@@ -1688,7 +1659,7 @@
           mobMsg.textContent = 'Face ID / Touch ID включён ✓';
         } catch (ex) {
           mobMsg.className = 'd-auth-msg bad';
-          mobMsg.textContent = 'Не удалось включить (' + (ex.name || 'отменено') + '). Проверьте, что сайт открыт в Safari/Chrome, а не внутри мессенджера.';
+          mobMsg.textContent = 'Не удалось включить (' + (ex.name || 'отменено') + '). Откройте сайт в Safari/Chrome.';
         } finally {
           mobBio.disabled = false;
         }
@@ -1738,13 +1709,11 @@
     syncBioButton();
   });
 
-  // Подстраховка: при каждом открытии мобильного меню проверяем, что кнопки на месте
   document.addEventListener('click', e => {
     if (e.target.closest('#menuBtn')) setTimeout(ensureMobileAuth, 0);
   });
   setTimeout(ensureMobileAuth, 100);
 
-  // 5. Автоблокировка, если приложение пролежало в фоне больше 10 минут
   let hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
@@ -1755,7 +1724,6 @@
     }
   });
 
-  // Стартовое состояние экрана входа
   if (!getToken()) {
     setAuthMode('pass', '');
   } else if (getBioId() && !isUnlocked()) {
@@ -1764,146 +1732,6 @@
 })();
 </script>
 
-
-<div id="authGate" hidden>
-  <form class="auth-card" id="authForm">
-    <div class="auth-logo"><i>K</i> Kazdor CRM</div>
-    <div class="note" style="margin:0">Введите пароль доступа к данным компании.</div>
-    <input type="password" id="authPass" placeholder="Пароль доступа" autocomplete="current-password" required>
-    <div class="auth-err" id="authErr"></div>
-    <button type="submit" class="btn" id="authSubmit">Войти</button>
-  </form>
-</div>
-
-<script id="gh-api-bridge">
-(function () {
-  // Если файл открыт внутри Google Apps Script — мост не нужен
-  if (window.google && window.google.script && window.google.script.run) return;
-
-  const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzJaprA1V6GwANL8jnOFq-7yJQergYzq5YxuQhlqWbIG7lDWLsU2f4xLrb-GpF3klLl/exec';
-  const TOKEN_KEY = 'kz_api_token_v1';
-
-  const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } };
-  const setToken = t => { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} };
-
-  function showAuth(msg) {
-    const gate = document.getElementById('authGate');
-    const err = document.getElementById('authErr');
-    const inp = document.getElementById('authPass');
-    if (err) err.textContent = msg || '';
-    if (gate) gate.hidden = false;
-    if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 50); }
-  }
-
-  function hideAuth() {
-    const gate = document.getElementById('authGate');
-    if (gate) gate.hidden = true;
-  }
-
-  async function callApi(action, force) {
-    const token = getToken();
-    if (!token) {
-      showAuth('');
-      throw new Error('Требуется вход');
-    }
-    const url = GAS_API_URL
-      + '?action=' + encodeURIComponent(action)
-      + '&force=' + (force ? '1' : '0')
-      + '&token=' + encodeURIComponent(token);
-
-    const resp = await fetch(url, { method: 'GET', redirect: 'follow' });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const json = await resp.json();
-
-    if (!json || !json.ok) {
-      if (json && json.code === 401) {
-        setToken('');
-        showAuth('Неверный или устаревший пароль. Введите заново.');
-      }
-      throw new Error((json && json.error) || 'Ошибка сервера');
-    }
-    return json.data;
-  }
-
-  // Эмуляция google.script.run (иммутабельная цепочка для параллельных запросов)
-  function makeRunner(okFn, errFn) {
-    const run = (action, force) => {
-      callApi(action, !!force).then(
-        data => { if (okFn) okFn(data); },
-        err => { if (errFn) errFn(err); }
-      );
-    };
-    return {
-      withSuccessHandler: fn => makeRunner(fn, errFn),
-      withFailureHandler: fn => makeRunner(okFn, fn),
-      webGetData: force => run('data', force),
-      webGetExpenses: force => run('exp', force),
-      webGetPriceExtra: force => run('price', force),
-      webGetQuality: force => run('dq', force),
-      webGetAnalysis: force => callApi('price', !!force).then(r => okFn && okFn(r.analysis), err => errFn && errFn(err)),
-      webGetPurchase: force => callApi('price', !!force).then(r => okFn && okFn(r.purchase), err => errFn && errFn(err)),
-    };
-  }
-
-  window.google = { script: { run: makeRunner(null, null) } };
-
-  // Обработка формы входа
-  const form = document.getElementById('authForm');
-  if (form) {
-    form.onsubmit = async e => {
-      e.preventDefault();
-      const inp = document.getElementById('authPass');
-      const btn = document.getElementById('authSubmit');
-      const err = document.getElementById('authErr');
-      const val = (inp.value || '').trim();
-      if (!val) return;
-      btn.disabled = true;
-      btn.textContent = 'Проверяю…';
-      err.textContent = '';
-      try {
-        const url = GAS_API_URL + '?action=ping&token=' + encodeURIComponent(val);
-        const resp = await fetch(url, { method: 'GET', redirect: 'follow' });
-        const json = await resp.json();
-        if (!json || !json.ok) {
-          err.textContent = (json && json.error) || 'Неверный пароль';
-        } else {
-          setToken(val);
-          hideAuth();
-          if (typeof load === 'function') load(false);
-        }
-      } catch (ex) {
-        err.textContent = 'Нет связи с сервером: ' + (ex.message || ex);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Войти';
-      }
-    };
-  }
-
-  // Добавляем кнопку «Выйти» под кнопкой «Обновить»
-  const reloadBtn = document.getElementById('reload');
-  if (reloadBtn && reloadBtn.parentNode) {
-    const out = document.createElement('button');
-    out.type = 'button';
-    out.id = 'logoutBtn';
-    out.className = 'btn ghost nomob';
-    out.textContent = 'Выйти';
-    out.onclick = () => {
-      setToken('');
-      if (typeof IDB !== 'undefined') { IDB.del('main'); IDB.del('exp'); IDB.del('price'); }
-      location.reload();
-    };
-    reloadBtn.after(out);
-  }
-
-  // Если пароля ещё нет — сразу закрываем экран формой входа до старта
-  if (!getToken()) showAuth('');
-})();
-</script>
-
-
-<script>
-'use strict';
 
 /* =====================================================================
  *  ЯДРО ПРИЛОЖЕНИЯ: состояние, форматирование, даты, утилиты
@@ -3702,7 +3530,29 @@ function viewOverview() {
   </div>`;
 
   if (!rows.length) {
-      return renderPeriodBar() +
+    return renderPeriodBar() + kpisHtml + '<div class="card empty">Нет продаж за выбранный Период А и фильтры.</div>';
+  }
+
+  // Концентрация клиентов
+  const cls = sumBy(rows, 'cl'), tot = T.rev || 1;
+  const top5 = cls.slice(0, 5), rest = cls.slice(5).reduce((a, o) => a + o.sum, 0);
+  const COL = ['#2563eb', '#7c3aed', '#0891b2', '#d97706', '#db2777', '#94a3b8'];
+  const segs = top5.map((o, i) => ({ n: o.k, v: o.sum, c: COL[i] })).concat(rest > 0 ? [{ n: 'Остальные ' + (cls.length - 5), v: rest, c: COL[5] }] : []);
+  const conc = `<div class="card"><h2>Концентрация выручки по клиентам</h2>
+    <div class="conc">${segs.map(s => `<div title="${esc(s.n)}: ${fmt(s.v)} ₸" style="width:${s.v / tot * 100}%;background:${s.c}">${s.v / tot > .07 ? Math.round(s.v / tot * 100) + '%' : ''}</div>`).join('')}</div>
+    <div class="legend" style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:0">${segs.map(s => `<span><i style="background:${s.c};margin:0 5px 0 0"></i>${esc(s.n)}: <b>${fmtM(s.v)} ₸</b></span>`).join('')}</div>
+    <div class="note">Топ-5 клиентов дают <b>${Math.round(top5.reduce((a, o) => a + o.sum, 0) / tot * 100)}%</b> выручки. Всего покупали ${cls.length} клиентов.</div></div>`;
+
+  // Дни недели
+  const wd = [0, 0, 0, 0, 0, 0, 0], wn = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+  for (let i = 0; i < rows.length; i++) wd[rows[i].wd] += rows[i].sum;
+  const order = [1, 2, 3, 4, 5, 6, 0], wmx = Math.max(1, ...wd), best = order.slice().sort((a, b) => wd[b] - wd[a])[0];
+  const week = `<div class="card"><h2>Выручка по дням недели</h2><div class="wk">${order.map(i => `<div><i style="height:${wd[i] / wmx * 100}%"><b>${wd[i] ? fmtM(wd[i]) : ''}</b></i>${wn[i]}</div>`).join('')}</div>
+    <div class="note">Самый сильный день: <b>${wn[best]}</b> (${fmtM(wd[best])} ₸).</div></div>`;
+
+  const days = new Set(rows.map(r => r.d)).size;
+
+  return renderPeriodBar() +
     kpisHtml +
     `<h2 style="font-size:16px;margin:4px 0 8px">Требует внимания</h2>` +
     attention(rows, T) +
@@ -3729,55 +3579,8 @@ function viewOverview() {
       ${rank('Ценовая политика', rows, 'pol', '', T.rev)}
     </div>` +
     renderTgSection();
-  }
-
-  // Концентрация клиентов
-  const cls = sumBy(rows, 'cl'), tot = T.rev || 1;
-  const top5 = cls.slice(0, 5), rest = cls.slice(5).reduce((a, o) => a + o.sum, 0);
-  const COL = ['#2563eb', '#7c3aed', '#0891b2', '#d97706', '#db2777', '#94a3b8'];
-  const segs = top5.map((o, i) => ({ n: o.k, v: o.sum, c: COL[i] })).concat(rest > 0 ? [{ n: 'Остальные ' + (cls.length - 5), v: rest, c: COL[5] }] : []);
-  const conc = `<div class="card"><h2>Концентрация выручки по клиентам</h2>
-    <div class="conc">${segs.map(s => `<div title="${esc(s.n)}: ${fmt(s.v)} ₸" style="width:${s.v / tot * 100}%;background:${s.c}">${s.v / tot > .07 ? Math.round(s.v / tot * 100) + '%' : ''}</div>`).join('')}</div>
-    <div class="legend" style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:0">${segs.map(s => `<span><i style="background:${s.c};margin:0 5px 0 0"></i>${esc(s.n)}: <b>${fmtM(s.v)} ₸</b></span>`).join('')}</div>
-    <div class="note">Топ-5 клиентов дают <b>${Math.round(top5.reduce((a, o) => a + o.sum, 0) / tot * 100)}%</b> выручки. Всего покупали ${cls.length} клиентов.</div></div>`;
-
-  // Дни недели (используем предвычисленный s.wd)
-  const wd = [0, 0, 0, 0, 0, 0, 0], wn = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-  for (let i = 0; i < rows.length; i++) wd[rows[i].wd] += rows[i].sum;
-  const order = [1, 2, 3, 4, 5, 6, 0], wmx = Math.max(1, ...wd), best = order.slice().sort((a, b) => wd[b] - wd[a])[0];
-  const week = `<div class="card"><h2>Выручка по дням недели</h2><div class="wk">${order.map(i => `<div><i style="height:${wd[i] / wmx * 100}%"><b>${wd[i] ? fmtM(wd[i]) : ''}</b></i>${wn[i]}</div>`).join('')}</div>
-    <div class="note">Самый сильный день: <b>${wn[best]}</b> (${fmtM(wd[best])} ₸).</div></div>`;
-
-  const days = new Set(rows.map(r => r.d)).size;
-
-  return renderPeriodBar() +
-    kpisHtml +
-    `<h2 style="font-size:16px;margin:4px 0 8px">Требует внимания</h2>` +
-    attention(rows, T) +
-    renderTgSection() +
-    `<div class="card"><h2>Выручка и прибыль по месяцам (Период А)</h2>
-      ${keys.length ? `<div class="months">${keys.map(k => {
-        const o = byMonth.get(k), h = o.rev / maxM * 100, mg = o.rev ? o.pr / o.rev : 0;
-        return `<div class="m" title="${monthLabel(k)}: выручка ${fmt(o.rev)}, прибыль ${fmt(o.pr)}, маржа ${(mg * 100).toFixed(1)}%"><div class="bars"><div class="rev" style="height:${h}%"><span class="mv">${fmtM(o.rev)}</span><div class="pr" style="height:${Math.max(0, mg * 100)}%"></div></div></div><small>${monthLabel(k)}</small><small class="${mcls(mg)}">${(mg * 100).toFixed(0)}%</small></div>`;
-      }).join('')}</div>
-      <div class="legend"><i style="background:var(--accent)"></i>выручка<i style="background:var(--good)"></i>прибыль (доля внутри столбца), внизу маржа</div>` : '<div class="empty">Нет данных</div>'}
-    </div>
-    <div class="sec-t">Операционные показатели</div>
-    <div class="kpis">
-      ${kc(fmt(rows.length), '', 'Товарных строк продано', 'в реализации в среднем ' + fmt1(rows.length / (T.n || 1)) + ' поз.')}
-      ${kc(fmt1(T.qty) + ' шт', '', 'Всего единиц отгружено', PT ? perDelta(T.qty, PT.qty, { label: cmpLbl }) : '')}
-      ${kc(fmtM(T.rev / (days || 1)) + ' ₸', '', 'Выручка за торговый день', days + ' дней с продажами')}
-      ${kc(fmtM(T.prof / (T.n || 1)) + ' ₸', T.prof >= 0 ? 'good' : 'bad', 'Прибыль с одной реализации', '')}
-    </div>
-    <div class="rep-split">${conc}${week}</div>
-    <div class="grid2">
-      ${rank('Топ клиентов', rows, 'cl', 'gocl', T.rev, { hint: 'Нажмите на клиента, чтобы открыть его продажи' })}
-      ${rank('Менеджеры', rows, 'mgr', 'per_fmgr', T.rev, { hint: 'Нажмите на менеджера, чтобы отфильтровать Обзор' })}
-      ${rank('Группы товаров', rows, 'grp', 'per_fgrp', T.rev, { hint: 'Нажмите на группу, чтобы отфильтровать Обзор' })}
-      ${rank('Города (с учётом базы клиентов)', rows, 'cityEff', 'tg_pickcity', T.rev, { hint: 'Нажмите на город, чтобы открыть все его товары в блоке выше' })}
-      ${rank('Ценовая политика', rows, 'pol', '', T.rev)}
-    </div>`;
 }
+
 
 /* =====================================================================
  *  ДЕТАЛИЗАЦИЯ РАСХОДОВ ЗА ПРОИЗВОЛЬНЫЙ ДИАПАЗОН ДАТ (для Дашборда)

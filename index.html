@@ -6753,5 +6753,191 @@ if (localStorage.getItem('kz_api_token_v1') && (!localStorage.getItem('kz_bio_cr
 }
 ;
 </script>
+
+<style id="mobile-fix-v3">
+  @media (max-width: 1024px) {
+    /* Скрываем десктопный левый сайдбар на телефоне даже при повороте в альбомный режим */
+    body { display: block !important; }
+    header {
+      position: sticky !important; top: 0 !important; height: auto !important;
+      width: 100% !important; max-width: 100vw !important;
+      border-right: 0 !important; border-bottom: 1px solid var(--line) !important;
+      padding-top: env(safe-area-inset-top) !important; overflow: visible !important;
+    }
+    .bar {
+      flex-direction: row !important; align-items: center !important;
+      width: 100% !important; padding: 7px 10px !important; gap: 6px !important; min-height: 0 !important;
+    }
+    nav, .meta, .sync-st, .nomob, .gsearch-btn .gs-lbl, .gsearch-btn kbd { display: none !important; }
+    .menu-btn {
+      display: block !important; border: 0; background: var(--accent-soft); color: var(--accent);
+      border-radius: 9px; width: 34px !important; height: 34px !important; font-size: 17px !important;
+      line-height: 1; cursor: pointer; flex: none; order: 0 !important;
+    }
+    #backBtn {
+      display: inline-flex !important; align-items: center; justify-content: center;
+      width: 34px !important; height: 34px !important; border-radius: 9px;
+      border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink);
+      font-size: 16px !important; cursor: pointer; flex: none; order: 1 !important;
+    }
+    #backBtn:disabled { opacity: 0.35; pointer-events: none; }
+    header h1 { order: 2 !important; font-size: 14px !important; padding: 0 !important; flex: none; }
+    header h1::before { width: 22px !important; height: 22px !important; font-size: 12px !important; margin-right: 5px !important; }
+    #gSearchBtn {
+      width: 34px !important; height: 34px !important; padding: 0 !important;
+      justify-content: center !important; flex: none; margin: 0 !important; order: 3 !important;
+    }
+    #curTab {
+      display: block !important; flex: 1; min-width: 0; color: var(--accent);
+      font-weight: 600; font-size: 12px !important; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; text-align: right; order: 4 !important; max-width: 45vw !important;
+    }
+    #reload {
+      width: 34px !important; height: 34px !important; padding: 0 !important;
+      border-radius: 9px !important; order: 5 !important; justify-content: center !important; flex: none;
+    }
+    .rl-t { display: none !important; }
+    .rl-i { display: inline !important; font-size: 18px !important; line-height: 1; }
+
+    main#app {
+      width: 100% !important; max-width: 100vw !important;
+      padding: 10px 10px calc(88px + env(safe-area-inset-bottom)) !important;
+      overflow-x: hidden !important;
+    }
+
+    /* Фикс рамок для дат «С даты / По дату» в iOS Safari */
+    .per-bar, .per-row, .per-row > label, .per-dates-b {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    .per-bar { overflow: hidden !important; }
+    .per-row > label {
+      display: block !important;
+      width: 100% !important;
+    }
+    input[type="date"] {
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      display: block !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      margin-top: 4px !important;
+      padding: 6px 10px !important;
+      height: 36px !important;
+      font-size: 16px !important;
+      text-align: left !important;
+      background-color: var(--panel) !important;
+      border: 1px solid var(--line-strong) !important;
+      border-radius: var(--radius-sm) !important;
+      box-sizing: border-box !important;
+    }
+
+    /* В альбомном режиме телефона карточек/плиток в ряд можно чуть больше */
+    @media (min-width: 600px) and (max-width: 1024px) {
+      .kpis, .dsh-hero, .tiles {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+      .per-bar .seg {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+    }
+
+    /* Глобальный поиск сверху экрана */
+    .modal:has(.gs-head) {
+      align-items: flex-start !important;
+      padding: 12px 10px !important;
+    }
+    .mbox.gsearch-box {
+      width: 100% !important; max-width: 100% !important;
+      height: auto !important; max-height: 74dvh !important;
+      border-radius: 16px !important; padding: 0 !important;
+    }
+    .mbox.gsearch-box .gs-head { padding: 10px 12px !important; }
+    .mbox.gsearch-box .gs-body { max-height: 55dvh !important; padding: 8px 10px 12px !important; }
+
+    /* Корзина закупа */
+    #cart {
+      position: fixed !important; left: 8px !important; right: 8px !important; top: auto !important;
+      bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+      width: auto !important; max-width: calc(100vw - 16px) !important;
+      max-height: 72dvh !important; overflow-y: auto !important;
+      padding: 9px 10px !important; border-radius: 16px !important; border: 1.5px solid var(--accent) !important;
+      box-shadow: 0 10px 30px rgba(0,0,0,.28) !important; z-index: 25 !important;
+    }
+    #cart .cart-bar {
+      display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 5px !important; align-items: center !important;
+    }
+    #cart .cart-bar > span:first-child { grid-column: 1 / -1 !important; font-size: 12px !important; padding-bottom: 2px !important; }
+    #cart .cart-bar > .spacer { display: none !important; }
+    #cart .cart-bar > .btn { width: 100% !important; padding: 6px 3px !important; font-size: 11px !important; text-align: center !important; }
+    #cart .crow { grid-template-columns: minmax(0, 1fr) 68px 84px 34px !important; gap: 5px !important; }
+    #cart .crow .x { width: 34px !important; height: 34px !important; display: grid !important; place-items: center !important; }
+
+    /* Панель P&L */
+    .plbar { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; align-items: end !important; }
+    .plbar > .seg { grid-column: 1 / -1 !important; display: grid !important; grid-template-columns: repeat(3, 1fr) !important; }
+    .plbar > .plsel { grid-column: 1 / 2 !important; }
+    .plbar > .chk { grid-column: 2 / 3 !important; padding: 0 0 7px 4px !important; font-size: 12px !important; }
+    .plbar > .btn { width: 100% !important; padding: 7px 6px !important; font-size: 11.5px !important; }
+
+    /* Тепловая матрица городов */
+    .heat { grid-template-columns: 118px repeat(8, minmax(72px, 1fr)) !important; -webkit-overflow-scrolling: touch; }
+    .heat .h.l {
+      position: sticky !important; left: 0 !important; z-index: 2 !important;
+      background: var(--panel) !important; padding-right: 6px !important; font-size: 11.5px !important;
+      box-shadow: 2px 0 6px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Графики SVG и детализация заказа */
+    .card:has(.lchart) { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+    .lchart { min-width: 560px !important; }
+    .sdet table { min-width: 540px !important; font-size: 11.5px !important; }
+    .prow { grid-template-columns: 24px minmax(0, 1fr) 92px !important; }
+    .prow > label { font-size: 10.5px !important; white-space: nowrap !important; }
+
+    /* Кнопка «Наверх» */
+    #toTopBtn {
+      position: fixed; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 18;
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-strong);
+      background: var(--panel); color: var(--accent); font-size: 18px; font-weight: 700;
+      box-shadow: var(--shadow-lg); display: grid; place-items: center; cursor: pointer;
+      opacity: 0; pointer-events: none; transition: opacity .15s ease, bottom .15s ease;
+    }
+    #toTopBtn.on { opacity: 1; pointer-events: auto; }
+    body.cart-on #toTopBtn { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  }
+  @media (min-width: 1025px) {
+    #toTopBtn { display: none !important; }
+  }
+</style>
+
+
+<script id="mobile-totop-script">
+(function () {
+  if (document.getElementById('toTopBtn')) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'toTopBtn';
+  btn.setAttribute('aria-label', 'Наверх');
+  btn.textContent = '↑';
+  btn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.body.appendChild(btn);
+
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      btn.classList.toggle('on', window.scrollY > 520);
+      ticking = false;
+    });
+  }, { passive: true });
+})();
+</script>
+
+
 </body>
 </html>
